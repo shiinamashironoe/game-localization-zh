@@ -2,6 +2,55 @@
 
 本專案遵循 [Semantic Versioning](https://semver.org/)。
 
+## [1.7.0] - 2026-12-25
+
+### 實戰大更新：TyranoScript 專屬引擎層＋四大核心腳本升級＋全目錄圖片／字體／驗證規範補強
+
+來自一個大型 DLsite TyranoBuilder＋Electron 實戰專案（`HOME`：8.6 GB `app.asar`、189 活躍檔、10,260 條文本、500 張含字圖片、R18 全線、既有 MTool 外掛殘留）的完整回灌，將 10 項實戰中真實遇到的盲區一次沉澱為引擎層、工具與硬規則。
+
+#### 一、新增 `engines/tyranoscript/`（第二個專屬引擎層）
+
+```
+engines/tyranoscript/
+├── ENGINE.md                  # 零解包勘查、巨集/語音紅線、四大藏圖區、escape() 存檔與 10 條坑
+└── tools/
+    ├── asar_inspect.py        # 零解包秒級勘查數 GB app.asar（檔案樹/字數/字體/[macro]/[voconfig]/圖目錄）
+    ├── asar_unpack.py         # 4MB 串流解包＋檔數/位元組核驗＋app.asar.bak-orig 可回滾備份
+    ├── sav_tool.py            # 精確 ECMAScript escape()/unescape() 1:1 往返驗證＋空槽安全遷移
+    └── img_scan_all.py        # 全目錄掃圖（含 fgimage/bgimage/chara）＋空透明佔位偵測＋MD5 重複去重
+```
+
+#### 二、四大既有腳本升級（`scripts/`）
+
+- **`scripts/subset_font.py`**：
+  - 新增 `AVG_NAMES_AND_SYMBOLS` 擴充集與 `--preset gb2312-game`／`--game-extras`，補齊 GB2312 缺少的日系常見人名漢字（`凪/凛/雫/澪/栞/紬/冴/紗...`）、R18／遊戲高頻符號（`♡♥★☆▲▼♪♫✨...`）與常用擬聲口語字（`齁窸窣啰...`）。
+  - 新增 `--instantiate-wght`（支援直接將 `NotoSansSC-VF.ttf` 等可變字體靜態化後裁切）與 `--check-only`（對實際譯文字元做 0 缺碼＋0 空字形驗收）。
+  - 擴展掃描副檔名支援 `.ks`、`.rpy`、`.jsonl`、`.md`、`.js`。
+- **`scripts/font_compat.py`**：
+  - 新增 TyranoScript 偵測（解包目錄與 `app.asar`）及 `--chars-from <目錄>` 實際譯文全字集檢查。
+- **`scripts/check_l10n.py`**：
+  - 新增 `--variant sc|tc`（無歧義繁簡獨有字雙向混雜檢查，嚴格剔除 `痛/嫌/院/查/那` 等共用字，杜絕誤報）。
+  - 新增 `--check-jp-kanji`（純漢字日文高頻詞與新字體殘留檢查，隨 `--variant` 自動調整）。
+  - 新增 `--cjk-tags`（保護 `[日高]`、`[舜]` 等中日文自訂巨集控制碼的多重集一致性）。
+- **`scripts/find_existing_l10n.py`**：
+  - 修復短英文／通用標題（如 `HOME`）在 Steam 模糊搜尋誤判「高置信度官方中文」的問題，改降級為低置信度「疑似同名（需人工核對）」。
+  - 自動解析 `Readme.txt` 內的社團名（`サークル名`/`Circle`）與內部 `RJ` 號，並併入 DLsite／Google 手工檢索連結。
+  - 新增目錄內既有外掛機翻檢測（MTool `翻译文件.json`／`与工具一同启动.bat`、XUnity.AutoTranslator、Translator++），於報告中明確提醒抽檢與交付後直啟原版 EXE。
+
+#### 三、主規範與模板更新
+
+- **`SKILL.md`**：
+  - 頂部引擎導引新增 `TyranoScript / TyranoBuilder` 專屬層。
+  - §0.0.2 成本估算改以 **Token 量級＋批數＋圖片模版組數** 為主指標，補上大量有字圖片（>30 / 200+ 張）與整屏密字圖附加估算規則。
+  - §0.05 新增「目錄內既有外掛機翻處置」與短標題誤報防呆。
+  - §0.1 ③ 圖片盤點擴展至**全資源目錄**，新增 `nz_alpha == 0` 透明佔位過濾、MD5 重複圖去重同步、整屏密字圖（>600px）原圖目視驗收，以及平行重繪前必先鎖定 UI 評價詞表與單一 0 缺字字體。
+  - §0.2 進度提醒協議區分「製作端離線驗收」與「玩家實機 LQA」雙段狀態列格式。
+  - §0.5 強制對**實際譯文字元**覆核字體 cmap（不只看 GB2312）。
+  - §9.1 失敗案例庫由 12 條擴充至 **16 條**（新增缺 `凪`/`♡` 缺字與字型分裂、只掃 `image/` 漏 200+ UI 圖、平行圖片詞表未鎖與重複圖未去重、短標題 Steam 誤報＋MTool 外掛啟動衝突）。
+- **`templates/glossary.md`**：新增「UI 評價等級 / 按鈕短詞表（文字與圖片共用）」區塊。
+- **`templates/checklist.md`**：拆分為「A. 製作端驗收（離線 100% 可驗證）」與「B. 實機 LQA 驗收（需啟動視窗／玩家配合）」。
+- **`README.md`**：升級為 `v1.7.0`，同步中英文引擎表、工具清單與範例。
+
 ## [1.6.0] - 2026-11-24
 
 ### 实战回灌：一个 MZ 项目从「翻一半」到「交付」踩到的 12 个坑

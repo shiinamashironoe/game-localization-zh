@@ -3,19 +3,19 @@
 **讓 AI Agent 做遊戲漢化時，上下文連貫、角色語氣一致，讀起來像原生中文，而不是機翻。**
 
 一個免費、開源的 [Agent Skill](https://agentskills.io)，適用於 Claude Code、Gemini / Antigravity、Cursor、Codex 等支援 skills 的 AI Agent。
-支援日文 / 英文 → 簡體 / 繁體中文。｜v1.6.0｜[English](#english)
+支援日文 / 英文 → 簡體 / 繁體中文。｜v1.7.0｜[English](#english)
 
 ---
 
 ## 引擎支援狀態
 
-**先看這個**——標題是通用漢化，但只有 RPG Maker 有專屬工程層，其餘走通用流程：
+**先看這個**——標題是通用漢化，目前 **RPG Maker MV/MZ** 與 **TyranoScript / TyranoBuilder** 提供專屬工程層，其餘走通用流程：
 
 | 引擎 | 狀態 | 內容 |
 |---|---|---|
 | **RPG Maker MV / MZ** | ✅ **專屬層** | `engines/rpgmaker-mz/`：抽取／校驗／回寫／圖片解密重繪／字體／存檔／實機驅動，17 個腳本 |
+| **TyranoScript / TyranoBuilder** | ✅ **專屬層** | `engines/tyranoscript/`：超大 `app.asar` 零解包勘查／可回滾解包／全目錄圖片去重掃描／`escape()` 存檔遷移／巨集與語音綁定紅線，4 個腳本 |
 | Ren'Py | 🟡 通用流程 | `.rpy` 純文字，直接套用主規範；無專屬腳本 |
-| TyranoScript | 🟡 通用流程 | `.ks` 純文字＋標籤，直接套用主規範 |
 | Wolf RPG / Kirikiri | 🟡 通用流程 | 需先自行解包，再套用主規範 |
 | Unity / Unreal | 🟡 通用流程 | 需工具解包（AssetBundle／pak），無專屬層 |
 | 其他／自製引擎 | 🟡 通用流程 | 四查＋驗證腳本照用 |
@@ -43,8 +43,8 @@
 - **專案記憶檔**：術語表、角色卡、風格決定、劇情摘要、進度。每批翻譯前必讀、翻完必更新，跨批次保持一致
 - **先查有沒有現成漢化**：開工前查 DLsite／Steam／VNDB／GitHub，官方有中文就別白做
 - **補丁安全掃描**：靜態紅旗檢查（可執行檔／DLL 劫持／加殼／編碼執行），D 級一律拒裝
-- **自動驗證腳本**：`scripts/check_l10n.py`，純標準庫，檢查控制碼、殘留假名、漏譯、行長、編碼缺字
-- **RPG Maker 專屬層**：`engines/rpgmaker-mz/`，從抽取到實機驗證的完整流水線
+- **自動驗證腳本**：`scripts/check_l10n.py`，純標準庫，檢查控制碼（含 `--cjk-tags`）、殘留假名、純漢字日文（`--check-jp-kanji`）、簡繁混雜（`--variant sc|tc`）、漏譯、行長、編碼缺字
+- **RPG Maker & TyranoScript 專屬層**：`engines/rpgmaker-mz/` 與 `engines/tyranoscript/`，從零解包勘查到回寫驗證的完整流水線
 - **R18 固定資源庫**（v1.5+）：`reference/nsfw/`，日→中色情詞表、台詞句式、LLM 提示詞包、外部詞典與工具轉換
 
 <details>
@@ -57,11 +57,11 @@
 - **自動選簡繁**：遊戲自帶可用繁體資源用繁體，否則用簡體（省 token）
 - **初翻、校對、潤色三道工序**
 - **技術保護**：控制碼、變數、換行、編碼、缺字、UI 字數限制
-- **開局四查**：文字槽位、key 使用圖譜、圖片全盤點、存檔格式 —— 在翻譯前就把「日文死角」找出來
-- **進度提醒協議**：只要檢查清單還有未通過項，AI 每個回覆都會在最後一行提醒，直到全部 ✅
+- **開局四查**：文字槽位、key 使用圖譜、全目錄圖片盤點（含空圖／MD5 去重）、存檔格式 —— 在翻譯前就把「日文死角」找出來
+- **進度提醒協議**：區分「製作端離線驗收」與「玩家實機 LQA」，只要清單還有未通過項，AI 每個回覆都會在最後一行提醒
 - **一鍵／精修模式**：只要「全中文就好」的人回一句「啟動」即可，AI 自己跑完全程
-- **成本預估與設置建議**（v1.4+）：四查完就給三檔預算、每萬字 token 量級、子代理併發數與 reasoning 檔位；選精修會提醒划不划算。**是估算，不是報價**
-- **失敗案例庫**：12 個實戰踩過的坑與對應硬規則，新專案直接迴避；另有「提示注入」專節（遊戲資料裡夾著假系統指令時怎麼處理）
+- **成本預估與設置建議**（v1.4+，v1.7 升級）：四查完就給三檔 token 量級、子代理併發數、圖片模版組數與 reasoning 檔位。**是估算，不是報價**
+- **失敗案例庫**：16 個實戰踩過的坑與對應硬規則，新專案直接迴避；另有「提示注入」與「既有外掛機翻檢測」專節
 - **只用免費工具**：需要下載任何工具前，先向使用者說明用途並取得同意
 
 </details>
@@ -123,6 +123,9 @@ Agent 會先回覆 `已載入game-localization-zh skill`，再開始流程。沒
 # 原文檔 + 譯文檔（JSON、CSV、TSV、逐行 TXT）
 python scripts/check_l10n.py source.json translated.json
 
+# 完整品質檢查：簡繁混雜＋純漢字日文詞＋中日文巨集標籤（如 [日高]/[舜]）
+python scripts/check_l10n.py src.json dst.json --variant sc --check-jp-kanji --cjk-tags
+
 # 單一表格，含原文欄與譯文欄
 python scripts/check_l10n.py sheet.csv --src-col source --dst-col target
 
@@ -133,7 +136,7 @@ python scripts/check_l10n.py src.json dst.json --encoding gbk --max-line-len 28
 python scripts/check_l10n.py src.json dst.json --placeholder "\\\\V\\[\\d+\\]"
 ```
 
-會檢查：條目數與 ID、控制碼與佔位符、空白譯文、疑似漏譯、殘留假名、換行數、編碼缺字、行長。
+會檢查：條目數與 ID、控制碼與佔位符（含可選中日文巨集）、空白譯文、疑似漏譯、殘留假名、簡繁混雜、純漢字日文詞、換行數、編碼缺字、行長。
 
 ## 先查有沒有現成漢化
 
@@ -196,7 +199,22 @@ python $E/verify_all.py           # 假名／日文助詞／控制碼／行寬
 | `migrate_save.py` | MZ 存檔遷移（zlib＋latin-1＋UTF-8 雙層編碼，先驗 1:1 往返） |
 | `verify_all.py` / `check_assets.py` | 全量殘留檢查／JSON 與圖片完整性 |
 
-詳細手法、11 條坑、圖片 token 預算見 [`engines/rpgmaker-mz/ENGINE.md`](engines/rpgmaker-mz/ENGINE.md)。
+詳細手法、20 條坑、圖片 token 預算見 [`engines/rpgmaker-mz/ENGINE.md`](engines/rpgmaker-mz/ENGINE.md)。
+
+## 引擎層：TyranoScript / TyranoBuilder（v1.7+）
+
+`engines/tyranoscript/` 針對 DLsite 常見的 TyranoScript／TyranoBuilder（含數 GB 的 Electron `app.asar` 封裝）提供零解包勘查與安全回寫工具：
+
+```bash
+E=engines/tyranoscript/tools
+
+python $E/asar_inspect.py --game "<遊戲根目錄>"                       # 零解包秒級勘查 app.asar
+python $E/img_scan_all.py --game "<遊戲根目錄>" --out images.csv       # 全目錄掃圖＋空圖／MD5 去重
+python $E/sav_tool.py --game "<遊戲根目錄>" --verify                  # ECMAScript escape() 存檔 1:1 驗證
+python $E/asar_unpack.py --game "<遊戲根目錄>" --apply                # 備份 app.asar 並解包至 resources/app/
+```
+
+詳細手法與 10 條實戰坑見 [`engines/tyranoscript/ENGINE.md`](engines/tyranoscript/ENGINE.md)。
 
 ## R18 資源庫（v1.5+）
 
@@ -245,13 +263,16 @@ game-localization-zh/
 │   ├── prompt-pack.md          # System Prompt 與批次流程
 │   └── sources.md              # 外部詞典、模型、工具
 └── engines/                    # 引擎專用手法（選配，不替代 SKILL.md）
-    └── rpgmaker-mz/
-        ├── ENGINE.md           # RPG Maker MV/MZ 流水線與坑
-        ├── tools/              # 17 個腳本（RM_GAME 環境變數驅動）
-        └── templates/          # cfg.json 範本、批次翻譯指令模板
+    ├── rpgmaker-mz/
+    │   ├── ENGINE.md           # RPG Maker MV/MZ 流水線與 20 條坑
+    │   ├── tools/              # 17 個腳本（RM_GAME 環境變數驅動）
+    │   └── templates/          # cfg.json 範本、批次翻譯指令模板
+    └── tyranoscript/
+        ├── ENGINE.md           # TyranoScript / Electron app.asar 流水線與 10 條坑
+        └── tools/              # 4 個腳本（asar_inspect / asar_unpack / sav_tool / img_scan_all）
 ```
 
-## 字體相容性（v1.1+）
+## 字體相容性（v1.1+，v1.7 強化實際譯文字集）
 
 漢化前先檢查遊戲字體畫不畫得出目標中文字，避免「文本全對、遊戲裡空白」：
 
@@ -265,13 +286,22 @@ python scripts/font_compat.py --game "<遊戲根目錄>" --report font_report.md
 處理（自動備份 `gamefont.css` 與原字體）：
 
 ```bash
+# 依本作實際譯文＋日系 AVG 常見人名（「凪」等）＋R18 符號（「♡」等）製作 0 缺字靜態子集：
+python scripts/subset_font.py --font "<開源字體如 NotoSansSC-VF.ttf>" \
+    --out NotoSansSC-game.ttf --preset gb2312-game --instantiate-wght 400 \
+    --chars-from "<譯文目錄>"
+# 驗收確認 0 缺碼、0 空字形：
+python scripts/subset_font.py --font NotoSansSC-game.ttf --preset none \
+    --chars-from "<譯文目錄>" --check-only
+
+# RPG Maker MV/MZ 一鍵替換：
 python scripts/font_patch.py --game "<遊戲根目錄>" --mode replace \
     --font "assets/fonts/NotoSansSC-game.otf" --apply
 # 想保留原字體風格、只補洞：
 python scripts/font_patch.py --game "<遊戲根目錄>" --mode drop-empty --apply
 ```
 
-自帶字體 `assets/fonts/NotoSansSC-game.otf` 是 Noto Sans SC 子集（GB2312＋假名＋標點，SIL OFL 1.1，約 2MB）；可用 `scripts/subset_font.py` 依遊戲實際字符重新裁切。
+自帶字體 `assets/fonts/NotoSansSC-game.otf` 是 Noto Sans SC 子集（GB2312＋假名＋標點，SIL OFL 1.1，約 2MB）；若譯文含日系國字（如「凪」）或心形符號（如「♡」），請用 `scripts/subset_font.py --preset gb2312-game --chars-from ...` 裁切至 0 缺字。
 
 ## 限制
 
@@ -305,7 +335,8 @@ Works with Claude Code, Gemini / Antigravity, Cursor, Codex and any agent that s
 | Engine | Status | Notes |
 |---|---|---|
 | **RPG Maker MV/MZ** | ✅ **dedicated layer** | `engines/rpgmaker-mz/`: extract / validate / apply / image decrypt-redraw / font / save / live-test, 17 scripts |
-| Ren'Py, TyranoScript | 🟡 generic | plain-text scripts, use the main spec |
+| **TyranoScript / TyranoBuilder** | ✅ **dedicated layer** | `engines/tyranoscript/`: zero-unpack `app.asar` inspection / reversible unpack / full-tree image dedup scan / `escape()` save migration, 4 scripts |
+| Ren'Py | 🟡 generic | plain-text scripts, use the main spec |
 | Wolf RPG, KiriKiri | 🟡 generic | unpack first, then use the main spec |
 | Unity, Unreal | 🟡 generic | unpack (AssetBundle/pak) first |
 | Other / custom | 🟡 generic | the four checks and validators still apply |
